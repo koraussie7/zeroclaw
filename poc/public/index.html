@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zerolink — 블럭 안 되는 링크</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 40px 20px; }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 40px; }
+    .logo { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; }
+    .logo span { color: #6c5ce7; }
+    .subtitle { color: #666; font-size: 0.9rem; margin-top: 6px; }
+    .badges { display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 0.7rem; font-weight: 600;
+      background: #1a1a2e; color: #888;
+    }
+    .badge.live { background: #1a2e1a; color: #4ade80; }
+    .badge.p2p { background: #1e3a5f; color: #60a5fa; }
+
+    /* Card */
+    .card {
+      background: #14141f;
+      border: 1px solid #2a2a3a;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-of-type { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #999;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input, textarea {
+      width: 100%;
+      background: #1a1a2a;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #6c5ce7;
+      box-shadow: 0 0 0 3px rgba(108,92,231,0.15);
+    }
+    input::placeholder, textarea::placeholder { color: #555; }
+    textarea { resize: vertical; min-height: 50px; }
+
+    /* URL input with icon */
+    .url-wrap { position: relative; }
+    .url-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; opacity: 0.4; pointer-events: none;
+    }
+    .url-wrap input { padding-left: 40px; }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #6c5ce7, #a855f7);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.15s;
+    }
+    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108,92,231,0.3); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* Result */
+    #result {
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+    #result.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+    }
+    .result-check { font-size: 1.5rem; }
+    .result-title { font-size: 1.1rem; font-weight: 700; }
+    .result-sub { font-size: 0.8rem; color: #888; }
+
+    .result-field {
+      background: #1a1a2a;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .result-field:last-child { margin-bottom: 0; }
+    .field-label { font-size: 0.7rem; color: #6c5ce7; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .field-value { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.9rem; word-break: break-all; color: #ccc; }
+    .field-value a { color: #6c5ce7; text-decoration: none; }
+    .field-value a:hover { text-decoration: underline; }
+
+    /* Copy button */
+    .copy-row { display: flex; gap: 6px; align-items: center; }
+    .copy-row .field-value { flex: 1; }
+    .copy-btn {
+      background: #2a2a3a; color: #999;
+      border: 1px solid #3a3a4a; border-radius: 6px;
+      padding: 6px 10px; font-size: 0.75rem; cursor: pointer;
+      white-space: nowrap; transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: #3a3a4a; color: #e0e0e0; }
+    .copy-btn.copied { background: #1a3a2a; color: #4ade80; border-color: #4ade80; }
+
+    /* Actions */
+    .actions {
+      display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap;
+    }
+    .actions .btn {
+      flex: 1; min-width: 120px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 20px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: #6c5ce7; color: #fff; }
+    .btn-primary:hover { background: #5a4bd1; }
+    .btn-secondary { background: #2a2a3a; color: #e0e0e0; }
+    .btn-secondary:hover { background: #3a3a4a; }
+
+    /* Gateways */
+    .gateway-urls { margin-top: 16px; }
+    .gateway-toggle {
+      background: none; border: none;
+      color: #6c5ce7; font-size: 0.8rem; cursor: pointer;
+      padding: 4px 0;
+    }
+    .gateway-toggle:hover { text-decoration: underline; }
+    .gateway-list { display: none; margin-top: 8px; }
+    .gateway-list.show { display: block; }
+    .gateway-item {
+      display: block;
+      padding: 4px 0;
+      font-size: 0.75rem;
+      color: #666;
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .gateway-item:hover { color: #6c5ce7; }
+
+    /* Error */
+    .error {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+    .error.show { display: block; }
+
+    /* Info card */
+    .info-card {
+      background: rgba(108,92,231,0.05);
+      border: 1px solid #2a2a3a;
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #888;
+    }
+    .info-card strong { color: #ccc; }
+    .info-card .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin: 0 2px;
+    }
+    .tag-gw { background: #1a2e1a; color: #4ade80; }
+    .tag-p2p { background: #1e3a5f; color: #60a5fa; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #444;
+      margin-top: 40px;
+      line-height: 1.8;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .container { padding: 20px 16px; }
+      .card { padding: 20px; }
+      .logo { font-size: 1.8rem; }
+      .actions .btn { min-width: 100px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">zero<span>link</span></div>
+      <div class="subtitle">IPFS 기반 블럭 안 되는 링크 서비스</div>
+      <div class="badges">
+        <span class="badge live">● 실시간</span>
+        <span class="badge p2p">🧪 libp2p</span>
+        <span class="badge">🔗 CID v0</span>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div class="card">
+      <form id="linkForm">
+        <div class="form-group">
+          <label for="urlInput">링크 URL</label>
+          <div class="url-wrap">
+            <span class="url-icon">🔗</span>
+            <input type="text" id="urlInput" placeholder="example.com/something (https:// 생략 가능)" required autofocus>
+          </div>
+          <div style="font-size:0.75rem;color:#555;margin-top:6px;padding-left:4px;">
+            💡 http:// 또는 https:// 없이 입력해도 자동으로 붙습니다
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="titleInput">제목 <span style="color:#555;font-weight:400;">(선택)</span></label>
+          <input type="text" id="titleInput" placeholder="링크를 요약하는 짧은 제목">
+        </div>
+
+        <div class="form-group">
+          <label for="descInput">설명 <span style="color:#555;font-weight:400;">(선택)</span></label>
+          <textarea id="descInput" placeholder="이 링크에 대한 설명"></textarea>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" type="submit">
+          📡 IPFS에 저장하기
+        </button>
+      </form>
+
+      <div id="error" class="error"></div>
+
+      <!-- Result -->
+      <div id="result">
+        <div class="result-header">
+          <span class="result-check">✅</span>
+          <div>
+            <div class="result-title">IPFS에 저장됨</div>
+            <div class="result-sub">전 세계 누구나 이 CID로 접근 가능</div>
+          </div>
+        </div>
+
+        <div class="result-field">
+          <div class="field-label">Content ID (CID)</div>
+          <div class="copy-row">
+            <div class="field-value" id="resultCid">-</div>
+            <button class="copy-btn" id="copyCidBtn" onclick="copyText('resultCid')">📋 복사</button>
+          </div>
+        </div>
+
+        <div class="result-field">
+          <div class="field-label">공유 링크</div>
+          <div class="copy-row">
+            <div class="field-value" id="resultLink">-</div>
+            <button class="copy-btn" onclick="copyText('resultLink')">📋 복사</button>
+          </div>
+        </div>
+
+        <div class="result-field">
+          <div class="field-label">저장 방식</div>
+          <div class="field-value"><span id="resultMode" class="tag tag-gw">kubo</span></div>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-primary" id="openResolver" target="_blank">🔍 리졸버 열기</a>
+          <button class="btn btn-secondary" onclick="resetForm()">📝 새 링크 등록</button>
+        </div>
+
+        <div class="gateway-urls">
+          <button class="gateway-toggle" onclick="toggleGateways()">
+            ▼ 게이트웨이 URL 보기
+          </button>
+          <div class="gateway-list" id="gatewayList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="info-card">
+      <strong>🔒 어떻게 블럭 안 되나요?</strong><br>
+      링크 정보를 IPFS에 저장하면 <span class="tag tag-gw">내용 기반 주소</span>(CID)가 생성됩니다.<br>
+      CID는 내용의 해시값이라 차단이 불가능하고,<br>
+      <span class="tag tag-gw">6개 게이트웨이</span>가 자동 fallback + <span class="tag tag-p2p">libp2p 직접 연결</span> 지원합니다.
+    </div>
+
+    <div class="footer">
+      zerolink · ontvkorea.com<br>
+      IPFS Kubo 0.35.0 · Helia libp2p fallback
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('linkForm');
+    const urlInput = document.getElementById('urlInput');
+    const titleInput = document.getElementById('titleInput');
+    const descInput = document.getElementById('descInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const errorDiv = document.getElementById('error');
+    const resultCid = document.getElementById('resultCid');
+    const resultLink = document.getElementById('resultLink');
+    const resultMode = document.getElementById('resultMode');
+    const openResolver = document.getElementById('openResolver');
+
+    function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.textContent || el.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btns = document.querySelectorAll('.copy-btn');
+        btns.forEach(b => {
+          if (b.onclick.toString().includes(elementId)) {
+            const orig = b.textContent;
+            b.textContent = '✅ 복사됨';
+            b.classList.add('copied');
+            setTimeout(() => {
+              b.textContent = orig;
+              b.classList.remove('copied');
+            }, 2000);
+          }
+        });
+      }).catch(() => {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      });
+    }
+
+    function toggleGateways() {
+      const list = document.getElementById('gatewayList');
+      list.classList.toggle('show');
+    }
+
+    function resetForm() {
+      result.classList.remove('show');
+      errorDiv.classList.remove('show');
+      urlInput.value = '';
+      titleInput.value = '';
+      descInput.value = '';
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '📡 IPFS에 저장하기';
+      urlInput.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorDiv.classList.remove('show');
+      result.classList.remove('show');
+
+      let url = urlInput.value.trim();
+      if (!url) return;
+      // 자동으로 https:// 붙이기
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span>IPFS에 저장 중...';
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url,
+            title: titleInput.value.trim(),
+            description: descInput.value.trim(),
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '알 수 없는 오류');
+
+        // Fill result
+        resultCid.textContent = data.cid;
+        // Use the share link (replace localhost with actual domain)
+        const shareLink = data.link.replace('http://localhost:3001', 'https://link.ontvkorea.com');
+        resultLink.innerHTML = `<a href="${shareLink}" target="_blank">${shareLink}</a>`;
+        resultMode.textContent = data.mode;
+        resultMode.className = `tag tag-${data.mode === 'kubo' ? 'gw' : 'gw'}`;
+        openResolver.href = shareLink;
+
+        // Gateways
+        const gwList = document.getElementById('gatewayList');
+        gwList.innerHTML = data.gateways.map(g =>
+          `<a class="gateway-item" href="${g}" target="_blank">🌐 ${g}</a>`
+        ).join('');
+
+        result.classList.add('show');
+        result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // reset button
+        submitBtn.innerHTML = '📡 IPFS에 저장하기';
+        submitBtn.disabled = false;
+
+      } catch (err) {
+        errorDiv.textContent = '❌ ' + err.message;
+        errorDiv.classList.add('show');
+        submitBtn.innerHTML = '📡 IPFS에 저장하기';
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Enter to submit
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.dispatchEvent(new Event('submit'));
+      }
+    });
+  </script>
+</body>
+</html>

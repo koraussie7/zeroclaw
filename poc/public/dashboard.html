@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📡 VPN 대시보드 — 실시간 접속자 통계</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,system-ui,'Noto Sans KR',sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.container{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+
+h1{font-size:1.4rem;margin-bottom:4px}
+.sub{color:#888;font-size:.82rem;margin-bottom:20px}
+
+.top-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.stat-card{background:#14141f;border:1px solid #2a2a3a;border-radius:12px;padding:16px;text-align:center}
+.stat-card .num{font-size:1.6rem;font-weight:800;color:#34d399}
+.stat-card .lbl{font-size:.75rem;color:#888;margin-top:4px}
+.stat-card .sub{font-size:.65rem;color:#555;margin-top:2px}
+
+.card{background:#14141f;border:1px solid #2a2a3a;border-radius:12px;padding:18px;margin-bottom:12px}
+.card-title{font-size:.95rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{text-align:left;padding:8px 6px;color:#666;font-weight:600;border-bottom:1px solid #2a2a3a}
+td{padding:10px 6px;border-bottom:1px solid #1a1a2a}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+.badge{padding:2px 8px;border-radius:5px;font-size:.7rem;font-weight:600}
+.badge-green{background:rgba(52,211,153,.12);color:#34d399}
+.badge-gold{background:rgba(250,204,21,.12);color:#facc15}
+.badge-red{background:rgba(239,68,68,.12);color:#ef4444}
+
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot-green{background:#34d399;box-shadow:0 0 6px rgba(52,211,153,.5)}
+.dot-red{background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,.5)}
+.dot-gray{background:#555}
+
+.mono{font-family:monospace;font-size:.78rem}
+.footer{text-align:center;font-size:.75rem;color:#555;margin-top:24px;line-height:1.8}
+.footer a{color:#6c5ce7;text-decoration:none}
+
+.refresh-bar{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#666;margin-bottom:14px}
+.refresh-bar .status{display:flex;align-items:center;gap:6px}
+
+@media(max-width:374px){.container{padding:16px 12px 40px}.stat-card .num{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📡 VPN 실시간 대시보드</h1>
+  <div class="sub">Easytier P2P VPN 접속자 통계 — 5초마다 자동 갱신</div>
+
+  <div class="refresh-bar">
+    <div class="status"><span id="liveDot" class="status-dot dot-green"></span><span id="liveStatus">실시간</span></div>
+    <div><span id="lastUpdate">—</span></div>
+  </div>
+
+  <!-- Summary -->
+  <div class="top-row">
+    <div class="stat-card"><div class="num" id="totalPeers">—</div><div class="lbl">접속 피어</div></div>
+    <div class="stat-card"><div class="num" id="latencyAvg">—</div><div class="lbl">평균 지연(ms)</div></div>
+    <div class="stat-card"><div class="num" id="totalRx">—</div><div class="lbl">수신 트래픽</div></div>
+    <div class="stat-card"><div class="num" id="totalTx">—</div><div class="lbl">송신 트래픽</div></div>
+  </div>
+
+  <!-- Server Info -->
+  <div class="card">
+    <div class="card-title">🖥️ 서버 정보</div>
+    <table>
+      <tr><td style="color:#888;width:100px">호스트명</td><td><b id="srvHostname">—</b></td></tr>
+      <tr><td style="color:#888">IP</td><td class="mono" id="srvIp">—</td></tr>
+      <tr><td style="color:#888">Peer ID</td><td class="mono" id="srvPeerId">—</td></tr>
+      <tr><td style="color:#888">리스너</td><td class="mono" id="srvListeners">—</td></tr>
+      <tr><td style="color:#888">PID</td><td class="mono" id="srvPid">—</td></tr>
+    </table>
+  </div>
+
+  <!-- Peers -->
+  <div class="card">
+    <div class="card-title">🔗 접속 중인 피어 <span id="peerCount" style="color:#888;font-size:.8rem"></span></div>
+    <table>
+      <thead><tr>
+        <th>호스트명</th><th>IP</th><th>연결</th><th>지연</th><th>손실</th><th>수신</th><th>송신</th><th>버전</th>
+      </tr></thead>
+      <tbody id="peerTable"></tbody>
+    </table>
+    <div id="noPeers" style="text-align:center;padding:30px 0;color:#555;display:none">
+      아직 접속한 피어가 없습니다.
+    </div>
+  </div>
+
+  <!-- All Nodes -->
+  <div class="card">
+    <div class="card-title">🌐 네트워크 전체 노드</div>
+    <table>
+      <thead><tr><th>호스트명</th><th>IP</th><th>역할</th><th>NAT</th></tr></thead>
+      <tbody id="allNodesTable"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <a href="https://vpn.ontvkorea.com">VPN 사용설명서</a> · <a href="https://github.com/koraussie7/lifetime-free-vpn">GitHub</a><br>
+    ⏱️ <span id="uptimeDisplay">—</span>
+  </div>
+</div>
+
+<script>
+function fmtBytes(b) {
+  if (!b || b === 0) return '0 B';
+  const u = ['B','KB','MB','GB','TB'];
+  let i = 0;
+  let v = b;
+  while (v >= 1024 && i < u.length-1) { v /= 1024; i++; }
+  return v.toFixed(i === 0 ? 0 : 1) + ' ' + u[i];
+}
+
+function fmtUptime(ms) {
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (d > 0) return `${d}일 ${h}시간 ${m}분`;
+  if (h > 0) return `${h}시간 ${m}분 ${sec}초`;
+  if (m > 0) return `${m}분 ${sec}초`;
+  return `${sec}초`;
+}
+
+let fetchFailCount = 0;
+
+async function fetchStats() {
+  const dot = document.getElementById('liveDot');
+  const status = document.getElementById('liveStatus');
+  try {
+    const resp = await fetch('/api/vpn/stats');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    fetchFailCount = 0;
+    dot.className = 'status-dot dot-green';
+    status.textContent = '실시간';
+
+    // Summary
+    document.getElementById('totalPeers').textContent = data.totalPeers;
+    document.getElementById('totalRx').textContent = fmtBytes(data.traffic.rx);
+    document.getElementById('totalTx').textContent = fmtBytes(data.traffic.tx);
+
+    // Latency avg
+    const peers = data.peers || [];
+    const lats = peers.map(p => parseFloat(p.lat_ms)).filter(v => !isNaN(v));
+    const avgLat = lats.length ? (lats.reduce((a,b) => a+b, 0) / lats.length).toFixed(0) : '—';
+    document.getElementById('latencyAvg').textContent = avgLat;
+
+    // Server
+    if (data.node) {
+      document.getElementById('srvHostname').textContent = data.node.name || '—';
+      document.getElementById('srvIp').textContent = data.node.ipv4 || '—';
+      document.getElementById('srvPeerId').textContent = data.node.peerId || '—';
+      document.getElementById('srvListeners').textContent = (data.node.listeners || []).join(', ') || '—';
+    }
+
+    // Uptime
+    const uptimeEl = document.getElementById('uptimeDisplay');
+    if (data.uptime) {
+      const uptime = Date.now() - data.uptime;
+      uptimeEl.textContent = '서버 가동 ' + fmtUptime(uptime);
+    }
+
+    // Peers table
+    const tbody = document.getElementById('peerTable');
+    const noPeers = document.getElementById('noPeers');
+    tbody.innerHTML = '';
+    if (peers.length === 0) {
+      noPeers.style.display = 'block';
+    } else {
+      noPeers.style.display = 'none';
+      peers.forEach(p => {
+        const lat = p.lat_ms !== '-' ? p.lat_ms : '—';
+        const loss = p.loss_rate || '—';
+        const conn = p.cost === 'p2p' ? '<span class="badge badge-green">P2P</span>' : 
+                     p.cost === 'relay' ? '<span class="badge badge-gold">릴레이</span>' : 
+                     '<span class="badge badge-red">'+(p.cost||'—')+'</span>';
+        tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${esc(p.hostname)}</b></td>
+          <td class="mono">${p.ipv4 || '—'}</td>
+          <td>${conn}</td>
+          <td class="mono">${lat}ms</td>
+          <td class="mono">${loss}</td>
+          <td class="mono">${p.rx_bytes || '—'}</td>
+          <td class="mono">${p.tx_bytes || '—'}</td>
+          <td class="mono" style="color:#555;font-size:.7rem">${p.version || '—'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    document.getElementById('peerCount').textContent = `(${peers.length})`;
+
+    // All nodes (including local)
+    const allBody = document.getElementById('allNodesTable');
+    allBody.innerHTML = '';
+    (data.allPeers || [data.node].concat(peers.filter(p => p))).forEach(n => {
+      if (!n) return;
+      const isLocal = n.cost === 'Local' || n.name === data.node?.name;
+      tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><b>${esc(n.hostname||n.name||'—')}</b> ${isLocal ? '<span class="badge badge-green">서버</span>' : ''}</td>
+        <td class="mono">${n.ipv4||n.cidr||'—'}</td>
+        <td>${isLocal ? 'Exit Node' : (n.cost === 'p2p' ? '피어' : n.cost||'—')}</td>
+        <td class="mono" style="color:#888;font-size:.75rem">${n.nat_type||'—'}</td>
+      `;
+      allBody.appendChild(tr);
+    });
+
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('ko-KR');
+  } catch (err) {
+    fetchFailCount++;
+    dot.className = 'status-dot ' + (fetchFailCount > 3 ? 'dot-red' : 'dot-gray');
+    status.textContent = fetchFailCount > 3 ? '연결 오류' : '재시도…';
+    console.warn('fetch error:', err);
+  }
+}
+
+function esc(s) {
+  if (!s) return '—';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// Init
+fetchStats();
+setInterval(fetchStats, 5000);
+
+// PID fetch (server-side doesn't return it, so we skip)
+</script>
+</body>
+</html>

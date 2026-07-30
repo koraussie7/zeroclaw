@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>🛡️ 평생무료 VPN 사용설명서 — 차단방지 P2P VPN</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9WNQE4LV48"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-9WNQE4LV48');
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,system-ui,'Noto Sans KR',sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.container{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+
+h1{font-size:1.5rem;margin-bottom:4px}
+.sub{color:#888;font-size:.85rem;margin-bottom:24px}
+
+.card{background:#14141f;border:1px solid #2a2a3a;border-radius:14px;padding:20px;margin-bottom:14px}
+.card-title{font-size:1.05rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#34d399;color:#0a0a0f;font-size:.85rem;font-weight:800;flex-shrink:0}
+.step-box{padding-left:36px}
+.step-title{font-size:.95rem;font-weight:600;margin-bottom:4px}
+.step-desc{font-size:.85rem;color:#aaa;line-height:1.6;margin-bottom:6px}
+
+.config-box{background:#0a0a0f;border:1px solid #333;border-radius:10px;padding:14px;font-family:monospace;font-size:.78rem;line-height:1.6;white-space:pre-wrap;word-break:break-all;color:#ccc;max-height:280px;overflow:auto;margin:10px 0}
+.code-box{background:#0a0a0f;border:1px solid #333;border-radius:10px;padding:12px 14px;font-family:monospace;font-size:.82rem;overflow-x:auto;line-height:1.7;margin:6px 0}
+.code-box .cmt{color:#666}
+.code-box .hl{color:#34d399}
+.code-box .arrow{color:#facc15}
+
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:10px;font-size:.85rem;font-weight:600;text-decoration:none;transition:all .15s;border:none;cursor:pointer}
+.btn-primary{background:#6c5ce7;color:#fff}
+.btn-primary:hover{background:#5a4bd1}
+.btn-secondary{background:#2a2a3a;color:#e0e0e0}
+.btn-secondary:hover{background:#3a3a4a}
+.btn-success{background:#34d399;color:#0a0a0f}
+.btn-download{background:linear-gradient(135deg,#34d399,#059669);color:#fff;font-size:1rem;padding:14px 28px;border-radius:14px;box-shadow:0 4px 20px rgba(52,211,153,.3)}
+.btn-download:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(52,211,153,.4)}
+.btn-download:active{transform:translateY(0)}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.7rem;font-weight:600}
+.badge-green{background:rgba(52,211,153,.12);color:#34d399}
+.badge-gray{background:rgba(255,255,255,.04);color:#888}
+.badge-gold{background:rgba(250,204,21,.12);color:#facc15}
+
+.warn-box{background:rgba(250,204,21,.06);border:1px solid rgba(250,204,21,.12);border-radius:10px;padding:14px;margin:10px 0;font-size:.82rem;color:#facc15;line-height:1.6}
+.warn-box strong{display:block;margin-bottom:2px}
+.ok-box{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.12);border-radius:10px;padding:14px;margin:10px 0;font-size:.82rem;color:#34d399;line-height:1.6}
+.q-box{background:rgba(108,92,231,.06);border:1px solid rgba(108,92,231,.12);border-radius:10px;padding:14px;margin:10px 0;font-size:.82rem;color:#a5b4fc;line-height:1.6}
+
+.plat-btns{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.plat-btns::-webkit-scrollbar{display:none}
+.plat-btn{flex:0 0 auto;padding:10px 18px;border-radius:10px;font-size:.82rem;font-weight:600;cursor:pointer;background:transparent;border:.5px solid rgba(255,255,255,.06);color:#888;transition:all .3s;white-space:nowrap}
+.plat-btn.active{background:rgba(52,211,153,.1);border-color:#34d399;color:#34d399}
+
+.install-hero{text-align:center;padding:20px 0 16px}
+.install-hero .icon{font-size:64px;margin-bottom:10px}
+.install-hero p{color:#aaa;font-size:.85rem;margin-bottom:16px;line-height:1.6}
+
+.status-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1a1a2a;font-size:.85rem}
+.status-row:last-child{border:none}
+.status-lbl{color:#888}
+.status-val{font-weight:500}
+
+.faq-item{padding:12px 0;border-bottom:1px solid #1a1a2a}
+.faq-item:last-child{border:none}
+.faq-q{font-size:.88rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.faq-q::after{content:'▼';font-size:.7rem;color:#555;transition:transform .3s}
+.faq-q.open::after{transform:rotate(180deg)}
+.faq-a{font-size:.82rem;color:#aaa;line-height:1.6;padding-top:8px;display:none}
+.faq-a.show{display:block}
+
+.footer{text-align:center;font-size:.75rem;color:#555;line-height:1.8;margin-top:24px}
+.footer a{color:#6c5ce7;text-decoration:none}
+
+@media(max-width:374px){.container{padding:16px 12px 60px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ===== TITLE ===== -->
+<h1>🛡️ 평생무료 VPN 사용설명서</h1>
+<div class="sub">차단 안 되는 P2P 분산 VPN — 1분이면 연결</div>
+
+<!-- ===== INTRO ===== -->
+<div class="card">
+  <div class="card-title">🔍 이 VPN은 뭔가요?</div>
+  <div style="font-size:.88rem;line-height:1.7;color:#ccc">
+    <p style="margin-bottom:8px;"><strong>인터넷 검열을 피하는 P2P VPN</strong>입니다. 일반 VPN과 달리 중앙 서버가 없어서 <strong>아무도 막을 수 없어요.</strong></p>
+    <p style="margin-bottom:4px;"><span class="badge badge-green">✅</span> 앱 설치 → 설정 불러오기 → 연결 → 끝!</p>
+    <p style="margin-bottom:4px;"><span class="badge badge-green">✅</span> 유저가 많을수록 더 빠르고 안정적입니다</p>
+    <p style="margin-bottom:4px;"><span class="badge badge-green">✅</span> 설치 방법도 IPFS에 저장돼서 사이트 차단돼도 받을 수 있음</p>
+  </div>
+</div>
+
+<!-- ===== QUICK START ===== -->
+<div class="ok-box" style="font-size:.9rem;text-align:center;border-width:1.5px;margin-bottom:14px">
+  <strong style="font-size:1.1rem">⏱️ 3분이면 끝!</strong><br>
+  아래에서 <strong>내 기기 선택</strong> → 차례대로 따라하기
+</div>
+
+<!-- ===== 접속 설정 ===== -->
+<div class="card">
+  <div class="card-title">📋 접속 설정</div>
+  <div class="config-box" id="configText"><span style="color:#666">⏳ 설정 불러오는 중...</span></div>
+  <div class="btn-group">
+    <button class="btn btn-primary" id="copyConfig">📋 설정 복사하기</button>
+    <a class="btn btn-secondary" id="dlConfig" download="easytier-zerolink.toml">⬇️ 파일 다운로드</a>
+  </div>
+</div>
+
+<!-- ===== 플랫폼별 설명 ===== -->
+<div class="card">
+  <div class="card-title">📱 내 기기에 맞는 방법</div>
+
+  <div class="plat-btns" id="platBtns">
+    <button class="plat-btn active" data-plat="android">📱 Android</button>
+    <button class="plat-btn" data-plat="win">🪟 Windows</button>
+    <button class="plat-btn" data-plat="linux">🐧 PC (Linux)</button>
+    <button class="plat-btn" data-plat="mac">🍎 Mac</button>
+    <button class="plat-btn" data-plat="iphone">📱 iPhone/iPad</button>
+  </div>
+
+  <!-- ===== ANDROID (메인) ===== -->
+  <div class="plat-content" id="plat-android" style="display:block">
+
+    <div class="install-hero">
+      <div class="icon">📲</div>
+      <div style="font-size:1.1rem;font-weight:700;margin-bottom:6px">안드로이드 앱 설치</div>
+      <p>아래 버튼을 누르면 APK가 다운로드됩니다.<br>다운로드 후 열면 자동으로 설치가 시작돼요!</p>
+      <a class="btn btn-download" href="/easytier-android.apk" download="Easytier-Android.apk">
+        📲 앱 설치 (APK 30MB)
+      </a>
+      <div style="font-size:.75rem;color:#555;margin-top:8px">
+        arm64 (대부분의 최신 폰) · <a href="https://github.com/EasyTier/EasyTier/releases" style="color:#6c5ce7" target="_blank">다른 버전</a>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span class="step-num">1</span>
+        <span class="step-title">APK 설치</span>
+      </div>
+      <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.8">
+        <p>위 <strong>📲 앱 설치</strong> 버튼을 누르면 APK 다운로드 시작</p>
+        <p>다운로드 완료 → 알림 탭 → <strong>Easytier-Android.apk</strong> 누르기</p>
+        <p>⚠️ <strong>"알 수 없는 앱 설치"</strong> 허용 필요 (설정 → 보안)</p>
+      </div>
+    </div>
+
+    <div style="margin:12px 0 6px 36px;display:flex;align-items:center;gap:8px;">
+      <span class="step-num" style="background:#6366f1">2</span>
+      <span class="step-title">설정 파일 다운로드</span>
+    </div>
+    <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.8">
+      <p>⬇️ 위 <strong>"📋 설정 복사하기"</strong> 눌러서 텍스트 복사</p>
+      <p style="margin-top:4px;">또는 <strong>"⬇️ 파일 다운로드"</strong> 버튼으로 파일 저장</p>
+    </div>
+
+    <div style="margin:12px 0 6px 36px;display:flex;align-items:center;gap:8px;">
+      <span class="step-num" style="background:#f59e0b">3</span>
+      <span class="step-title">앱에서 불러오기</span>
+    </div>
+    <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.8">
+      <p>Easytier 앱 실행 → <strong>설정</strong> 탭 → <strong>설정 불러오기</strong></p>
+      <p>→ 텍스트 붙여넣기 또는 파일 선택 → 저장</p>
+    </div>
+
+    <div style="margin:12px 0 6px 36px;display:flex;align-items:center;gap:8px;">
+      <span class="step-num" style="background:#10b981">4</span>
+      <span class="step-title">VPN 연결!</span>
+    </div>
+    <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.8">
+      <p>메인 화면 → <strong>▶️ 연결</strong> 버튼 탭!</p>
+      <p>상단에 <span class="badge badge-green">🟢 연결됨</span> 뜨면 성공</p>
+    </div>
+
+    <div class="ok-box" style="margin-left:36px">
+      <strong>✅ 연결 완료!</strong> 이제 차단된 사이트도 VPN으로 접속 가능합니다.<br>
+      상태창에 <strong>10.126.x.x</strong> IP가 보이면 정상 연결!
+    </div>
+    <div class="q-box" style="margin-left:36px">
+      <strong>💡 APK 설치가 안 될 때</strong><br>
+      설정 → 보안 → "알 수 없는 출처의 앱 설치" 허용 ON<br>
+      Play Protect가 차단하면 "그래도 설치" 선택<br>
+      구형 폰이면 <a href="https://github.com/EasyTier/EasyTier/releases" style="color:#6c5ce7" target="_blank">GitHub</a>에서 arm APK 다운로드
+    </div>
+    <div class="warn-box" style="margin-left:36px">
+      <strong>⚠️ 연결 안 될 때 체크리스트</strong><br>
+      • Wi-Fi/데이터 켜져 있는지 확인<br>
+      • Easytier 앱이 백그라운드 종료 안 됐는지 확인<br>
+      • 보안앱/방화벽이 VPN 차단하고 있지 않은지 확인<br>
+      • 폰 재부팅 후 다시 시도
+    </div>
+  </div>
+
+  <!-- ===== WINDOWS ===== -->
+  <div class="plat-content" id="plat-win" style="display:none">
+    <div class="step-box">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span class="step-num">1</span><span class="step-title">Easytier 다운로드</span></div>
+      <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.7">
+        👉 <a href="https://github.com/EasyTier/EasyTier/releases" style="color:#6c5ce7" target="_blank">GitHub 릴리즈 페이지</a><br>
+        → 최신 <code style="background:#1a1a2e;padding:1px 6px;border-radius:4px">easytier-windows-x86_64-v2.6.4.zip</code> 다운로드
+      </div>
+    </div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#6366f1">2</span><span class="step-title">압축 풀기</span></div>
+    <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.7">
+      다운받은 zip → 우클릭 → <strong>"모두 압축 풀기"</strong><br>
+      (또는 더블클릭 → 상단 <strong>"압축 풀기"</strong> 버튼)
+    </div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#f59e0b">3</span><span class="step-title">설정 파일 저장</span></div>
+    <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.7">
+      위 <strong>"⬇️ 파일 다운로드"</strong> 버튼으로<br>
+      <code style="background:#1a1a2e;padding:1px 6px;border-radius:4px">easytier-zerolink.toml</code> 파일 저장<br>
+      압축 푼 폴더 안에 <strong>넣기</strong> (드래그 or 복붙)
+    </div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#10b981">4</span><span class="step-title">VPN 연결 실행</span></div>
+    <div style="font-size:.85rem;color:#aaa;margin-left:36px;line-height:1.7">
+      압축 푼 폴더 열기 → 주소창에 <code style="background:#1a1a2e;padding:1px 6px;border-radius:4px">cmd</code> 입력 → 엔터<br>
+      (또는 폴더에서 Shift+우클릭 → "터미널 열기")
+      <div class="code-box" style="margin-top:6px">easytier-core -c easytier-zerolink.toml</div>
+    </div>
+    <div class="warn-box" style="margin-left:36px">
+      <strong>⚠️ Windows Defender</strong><br>
+      "Windows에서 PC를 보호했습니다" 팝업 → <strong>"추가 정보"</strong> → <strong>"실행"</strong><br>
+      Microsoft 서명이 없는 프로그램이라 한 번만 확인하는 거예요.
+    </div>
+  </div>
+
+  <!-- ===== LINUX ===== -->
+  <div class="plat-content" id="plat-linux" style="display:none">
+    <div class="step-box">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span class="step-num">1</span><span class="step-title">Easytier 설치</span></div>
+      <div class="code-box" style="margin-left:36px">
+<span class="cmt"># 터미널을 열고 입력 (Ctrl+C 복사 → Ctrl+Shift+V 붙여넣기)</span>
+curl -sSf https://raw.githubusercontent.com/EasyTier/EasyTier/main/install.sh | bash
+      </div>
+    </div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#6366f1">2</span><span class="step-title">config 파일 저장</span></div>
+    <div class="code-box" style="margin-left:36px">
+<span class="cmt"># 또는 위 "⬇️ 파일 다운로드" 버튼 사용</span>
+curl -o easytier-zerolink.toml https://link.ontvkorea.com/ipfs/QmcbQNqq4CZmupzkCdoyqFVJ3b64C2fhsy8qSuQNiSNqEu
+    </div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#f59e0b">3</span><span class="step-title">VPN 연결!</span></div>
+    <div class="code-box" style="margin-left:36px">sudo easytier-core -c easytier-zerolink.toml</div>
+    <div class="warn-box" style="margin-left:36px">
+      <strong>⚠️ sudo 필요</strong>
+      가상 네트워크 인터페이스(tun) 생성에 관리자 권한이 필요합니다.
+    </div>
+  </div>
+
+  <!-- ===== MAC ===== -->
+  <div class="plat-content" id="plat-mac" style="display:none">
+    <div class="step-box">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span class="step-num">1</span><span class="step-title">Homebrew 설치 (아직 없으면)</span></div>
+      <div class="code-box" style="margin-left:36px">
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      </div>
+    </div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#6366f1">2</span><span class="step-title">Easytier 설치</span></div>
+    <div class="code-box" style="margin-left:36px">brew install easytier</div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#f59e0b">3</span><span class="step-title">config 파일 저장</span></div>
+    <div class="code-box" style="margin-left:36px">curl -o easytier-zerolink.toml https://link.ontvkorea.com/ipfs/QmcbQNqq4CZmupzkCdoyqFVJ3b64C2fhsy8qSuQNiSNqEu</div>
+    <div style="margin:10px 0 6px 36px;display:flex;align-items:center;gap:8px;"><span class="step-num" style="background:#10b981">4</span><span class="step-title">VPN 연결!</span></div>
+    <div class="code-box" style="margin-left:36px">sudo easytier-core -c easytier-zerolink.toml</div>
+  </div>
+
+  <!-- ===== iPhone/iPad ===== -->
+  <div class="plat-content" id="plat-iphone" style="display:none">
+    <div class="warn-box" style="margin:0">
+      <strong>⚠️ 아직 iOS 앱이 없습니다</strong>
+      iOS는 Easytier가 아직 공식 출시되지 않았습니다.
+    </div>
+    <div style="font-size:.85rem;color:#aaa;line-height:1.7;margin-top:12px">
+      <strong>대체 방법 1: PC/Mac 이용</strong><br>
+      위 Mac/Windows 방법으로 PC에서 먼저 연결하세요.<br><br>
+      <strong>대체 방법 2: Tailscale</strong><br>
+      App Store → "Tailscale" 설치 → 기기 등록
+    </div>
+  </div>
+</div>
+
+<!-- ===== 연결 확인 ===== -->
+<div class="card">
+  <div class="card-title">✅ 연결 확인하는 법</div>
+  <div style="font-size:.85rem;color:#aaa;line-height:1.7">
+    VPN 연결되면 내 IP가 <strong>10.126.x.x</strong> 대역으로 바뀝니다.
+  </div>
+  <div class="code-box" style="margin:8px 0">
+<span class="cmt"># 안드로이드: 앱에 표시된 IP 확인</span>
+<span class="cmt"># PC: 터미널에서 확인</span>
+ip addr show tun0
+<span class="cmt"># 공인IP가 바뀌었는지 확인 (VPN exit node로 나가는지)</span>
+curl ifconfig.me
+  </div>
+  <div class="ok-box">
+    <strong>✅ 연결 성공!</strong>
+    <code style="background:rgba(0,0,0,.2);padding:1px 6px;border-radius:4px">10.126.x.x</code> 대역 IP가 보이면 정상입니다!
+  </div>
+</div>
+
+<!-- ===== 연결 해제 ===== -->
+<div class="card">
+  <div class="card-title">⏹️ 연결 끊는 법</div>
+  <div style="font-size:.85rem;color:#aaa;line-height:1.7">
+    <p><strong>Android:</strong> 앱에서 <strong>■ 연결 끊기</strong> 버튼</p>
+    <p><strong>PC:</strong> 터미널에서 <strong>Ctrl + C</strong></p>
+    <p>다시 연결할 때는 같은 방법으로 다시 실행하면 됩니다.</p>
+  </div>
+</div>
+
+<!-- ===== FAQ ===== -->
+<div class="card">
+  <div class="card-title">❓ 자주 묻는 질문</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">VPN 연결하면 인터넷 속도가 느려지나요?</div>
+    <div class="faq-a">P2P 직접 연결되면 속도 손실이 거의 없습니다. exit node를 통할 때 약간 느려질 수 있으나, 웹서핑/유튜브에는 충분합니다.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">서버가 차단되면 어떻게 하나요?</div>
+    <div class="faq-a">이 페이지도 IPFS CID로 저장돼 있어서 사이트가 차단돼도 libp2p(Helia)로 접속 가능합니다. CID: <code style="background:#1a1a2e;padding:1px 6px;border-radius:4px;font-size:.75rem">QmcbQNqq4CZmupzkCdoyqFVJ3b64C2fhsy8qSuQNiSNqEu</code></div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">완전 무료인가요?</div>
+    <div class="faq-a">네, 평생 무료입니다. P2P 방식이라 서버 비용이 거의 들지 않아 무료로 운영 가능합니다.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">안드로이드 APK가 안 열려요</div>
+    <div class="faq-a">설정 → 보안 → "알 수 없는 출처의 앱 설치" 허용. Play Protect가 막으면 "그래도 설치" 선택. 그래도 안 되면 GitHub에서 arm APK 받아보세요.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">연결이 안 돼요 / 에러가 나요</div>
+    <div class="faq-a">① 관리자 권한 확인 ② 방화벽이 TCP 11010 포트 막고 있는지 ③ config 파일 위치 확인. 안드로이드는 앱이 백그라운드에서 종료되지 않았는지 확인하세요.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">내 활동이 추적되나요?</div>
+    <div class="faq-a">중앙 서버가 없어서 누가 뭘 하는지 기록하지 않습니다. 다만 exit node를 통한 트래픽은 운영 서버에서 볼 수 있으니, 민감한 활동은 추가 보호 조치를 권장합니다.</div>
+  </div>
+</div>
+
+<!-- ===== SERVER STATUS ===== -->
+<div class="card">
+  <div class="card-title">📡 서버 상태</div>
+  <div class="status-row"><span class="status-lbl">네트워크</span> <span class="status-val" id="netName">nassav</span></div>
+  <div class="status-row"><span class="status-lbl">서버</span> <span class="status-val"><span class="badge badge-green" id="serverStatus">● 온라인</span></span></div>
+  <div class="status-row"><span class="status-lbl">Config CID</span> <span class="status-val" style="font-family:monospace;font-size:.78rem;color:#6c5ce7" id="configCid">QmcbQNqq4CZmupzkCdoy...</span></div>
+  <div class="status-row"><span class="status-lbl">APK 버전</span> <span class="status-val">v2.6.4 (arm64)</span></div>
+  <div class="status-row"><span class="status-lbl">업데이트</span> <span class="status-val" id="updated">—</span></div>
+</div>
+
+<div class="footer">
+  <strong>차단 안 되는 P2P VPN</strong><br>
+  Powered by Easytier + IPFS + Kubo<br>
+  <a href="https://link.ontvkorea.com">Zerolink 메인</a> · <a href="https://site.missav.site">주소모아</a>
+</div>
+
+</div>
+
+<script>
+// ===== Config =====
+const CID = 'QmcbQNqq4CZmupzkCdoyqFVJ3b64C2fhsy8qSuQNiSNqEu';
+let CONFIG = '';
+
+// populated in HTML
+document.getElementById('configCid').textContent = CID.slice(0,16)+'…';
+
+// ===== 서버에서 config 불러오기 =====
+(async function(){
+  try {
+    const r = await fetch('/api/vpn/config');
+    CONFIG = await r.text();
+    document.getElementById('configText').textContent = CONFIG;
+  } catch(e) {
+    document.getElementById('configText').textContent = '❌ 설정을 불러오지 못했습니다. 페이지를 새로고침 해주세요.';
+    console.warn('config fetch failed', e);
+  }
+})();
+
+// ===== 복사 =====
+document.getElementById('copyConfig').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(CONFIG);
+    const btn = document.getElementById('copyConfig');
+    btn.textContent = '✅ 복사 완료!';
+    btn.className = 'btn btn-success';
+    setTimeout(() => { btn.textContent = '📋 설정 복사하기'; btn.className = 'btn btn-primary'; }, 2500);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = CONFIG;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+});
+
+// ===== 다운로드 (config 로딩 후 적용) =====
+(function(){
+  const dlBtn = document.getElementById('dlConfig');
+  const setDlLink = () => {
+    if (CONFIG) dlBtn.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(CONFIG);
+    else setTimeout(setDlLink, 100);
+  };
+  setTimeout(setDlLink, 100);
+})();
+
+// ===== 플랫폼 탭 =====
+document.getElementById('platBtns').addEventListener('click', (e) => {
+  const btn = e.target.closest('.plat-btn');
+  if (!btn) return;
+  document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.plat-content').forEach(c => c.style.display = 'none');
+  const el = document.getElementById('plat-' + btn.dataset.plat);
+  if (el) el.style.display = 'block';
+});
+
+// ===== FAQ =====
+function toggleFaq(el) {
+  el.classList.toggle('open');
+  const answer = el.nextElementSibling;
+  answer.classList.toggle('show');
+}
+window.toggleFaq = toggleFaq;
+
+// ===== 상태 =====
+// ===== 서버 상태 =====
+(async function(){
+  try {
+    const r = await fetch('/api/vpn/stats');
+    const data = await r.json();
+    const el = document.getElementById('netName');
+    if (el && data.node) el.textContent = data.node.name;
+    const el2 = document.getElementById('serverStatus');
+    if (el2) {
+      el2.textContent = data.uptime > 0 ? '✅ 온라인' : '❌ 오프라인';
+    }
+  } catch(e) { console.warn('stats fetch failed', e); }
+})();
+
+// ===== 계정 =====
+(function(){
+  const d = new Date().toLocaleString('ko-KR', {timeZone:'Asia/Seoul'});
+  const el = document.getElementById('updated');
+  if (el) el.textContent = d;
+})();
+</script>
+</body>
+</html>

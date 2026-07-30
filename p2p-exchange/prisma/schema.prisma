@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  name      String?
+  phone     String?
+  role      String   @default("USER") // USER, ADMIN
+  kycStatus String   @default("NONE") // NONE, PENDING, VERIFIED, REJECTED
+  kycData   String?
+  kycRejectReason String?
+  kycLevel  Int      @default(0)      // 0=none, 1=basic, 2=advanced
+  totalTrades     Int @default(0)
+  completedTrades Int @default(0)
+  completionRate  Float @default(100.0)
+  avgRating Float   @default(0.0)
+  reviewCount Int   @default(0)
+  depositBalance Float @default(0)    // Trust deposit balance
+  dailyTradeLimit Float @default(1000000) // 일일 거래 한도
+  maxTradeAmount Float @default(500000)   // 1회 최대 거래액
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ads         Ad[]
+  orders      Order[]     @relation("BuyerOrders")
+  advertiserOrders Order[] @relation("AdvertiserOrders")
+  kycDocuments KycDocument[]
+  reviews     Review[]     @relation("Reviewer")
+  reviewsGiven Review[]    @relation("Target")
+  deposits    Deposit[]
+  chatMessages ChatMessage[]
+}
+
+model KycDocument {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  docType   String
+  docNumber String
+  frontPath String?
+  backPath  String?
+  selfiePath String?
+  ocrData   String?
+  status    String   @default("PENDING")
+  rejectReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Ad {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String   // BUY, SELL
+  fromCurrency String @default("KRW")
+  toCurrency   String
+  price     Float
+  minAmount Float
+  maxAmount Float
+  paymentMethod String @default("BANK_TRANSFER")
+  paymentTerms String?
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id])
+  orders Order[]
+}
+
+model Order {
+  id        Int      @id @default(autoincrement())
+  adId      Int
+  advertiserId Int
+  buyerId   Int
+  amount    Float
+  rate      Float
+  total     Float
+  status    String   @default("PENDING")
+  // PENDING → PROOF_UPLOADED → COMPLETED
+  //        → CANCELLED
+  //        → DISPUTE → ADMIN_REFUND / ADMIN_RELEASE
+  paidProof      String?
+  paidProofData  String?   // OCR data from payment proof
+  cancelReason   String?
+  disputeReason  String?
+  disputeData    String?   // Evidence JSON
+  disputeWinner  String?   // BUYER, SELLER
+  escrowId       String?   // Unique escrow code
+  // IPFS CIDs for tamper-proof audit trail
+  ipfsCid        String?   // First IPFS CID of order data
+  ipfsChain      String?   // JSON array of linked CIDs
+  releasedAt     DateTime?
+  expiredAt      DateTime? // Auto-dispute after this time
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ad         Ad     @relation(fields: [adId], references: [id])
+  buyer      User   @relation("BuyerOrders", fields: [buyerId], references: [id])
+  advertiser User   @relation("AdvertiserOrders", fields: [advertiserId], references: [id])
+  messages   ChatMessage[]
+  review     Review?
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  senderId  Int
+  message   String
+  msgType   String   @default("TEXT") // TEXT, IMAGE, SYSTEM
+  imageUrl  String?
+  ipfsCid   String?  // IPFS CID of this message
+  createdAt DateTime @default(now())
+
+  order  Order @relation(fields: [orderId], references: [id])
+  sender User  @relation(fields: [senderId], references: [id])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @unique
+  reviewerId Int
+  targetId  Int
+  rating    Int      // 1-5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  order    Order @relation(fields: [orderId], references: [id])
+  reviewer User  @relation("Reviewer", fields: [reviewerId], references: [id])
+  target   User  @relation("Target", fields: [targetId], references: [id])
+}
+
+model Deposit {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  amount    Float
+  status    String   @default("LOCKED") // LOCKED, RELEASED, FORFEITED
+  reason    String?  // TRADE_DEPOSIT, VOLUNTARY
+  releaseAt DateTime? // When deposit unlocks
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String?
+  phone     String?
+  message   String
+  status    String   @default("UNREAD") // UNREAD, READ, REPLIED
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,58 @@
+{
+  "QmbHZ1SXQ5udHp4ivSiKwkqxLdLVGBPTH2vMJe7bZ3xpJG": {
+    "cid": "QmbHZ1SXQ5udHp4ivSiKwkqxLdLVGBPTH2vMJe7bZ3xpJG",
+    "version": "zerolink-v1",
+    "target": "https://example.com",
+    "title": "테스트",
+    "description": "진짜 Kubo IPFS 연결!",
+    "created": "2026-07-28T02:51:58.127Z"
+  },
+  "QmPeasEbXsff6kK2ukbVLw6Zg2DasrxYSJxMbnJJPhNTBf": {
+    "cid": "QmPeasEbXsff6kK2ukbVLw6Zg2DasrxYSJxMbnJJPhNTBf",
+    "version": "zerolink-v1",
+    "target": "https://news.ycombinator.com",
+    "title": "Hacker News",
+    "description": "IT 뉴스 / 커뮤니티",
+    "created": "2026-07-28T02:53:03.916Z"
+  },
+  "QmXQndowJvJFUSwwVgEnJN2MgmGJF6bZe5LtFdt3Z82CYm": {
+    "cid": "QmXQndowJvJFUSwwVgEnJN2MgmGJF6bZe5LtFdt3Z82CYm",
+    "version": "zerolink-v1",
+    "target": "https://news.ycombinator.com",
+    "title": "HN test",
+    "description": "gateway verify",
+    "created": "2026-07-28T02:53:04.353Z"
+  },
+  "QmNzSfjXKJLuHZiRrLK7cVq2XLMPWvsM4PpLKtRq6ht6W6": {
+    "cid": "QmNzSfjXKJLuHZiRrLK7cVq2XLMPWvsM4PpLKtRq6ht6W6",
+    "version": "zerolink-v1",
+    "target": "https://github.com",
+    "title": "GitHub",
+    "description": "Zerolink 실시간 테스트",
+    "created": "2026-07-28T02:57:05.635Z"
+  },
+  "QmNXoZQhDoLZhc8wygZLcaFRxNY8mgqrWBajhwq6acgdoc": {
+    "cid": "QmNXoZQhDoLZhc8wygZLcaFRxNY8mgqrWBajhwq6acgdoc",
+    "version": "zerolink-v1",
+    "target": "https://wikipedia.org",
+    "title": "Wikipedia",
+    "description": "듀얼 모드 테스트",
+    "created": "2026-07-28T03:13:52.964Z"
+  },
+  "QmREQZBDQoXxJLJ1nTzK5fj7hf5fRvuf3EZXo1ygLwp38X": {
+    "cid": "QmREQZBDQoXxJLJ1nTzK5fj7hf5fRvuf3EZXo1ygLwp38X",
+    "version": "zerolink-v1",
+    "target": "https://privaeai.com",
+    "title": "Ai service",
+    "description": "Dada",
+    "created": "2026-07-28T03:20:02.118Z"
+  },
+  "Qmdy7JECtsuhVnTjMGyAt6EzjjkKrJShCytx3nDbnztaT6": {
+    "cid": "Qmdy7JECtsuhVnTjMGyAt6EzjjkKrJShCytx3nDbnztaT6",
+    "version": "zerolink-v1",
+    "target": "https://Privseai.com",
+    "title": "Dada ai",
+    "description": "",
+    "created": "2026-07-28T03:30:00.882Z"
+  }
+}

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zerolink — 리졸브</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0a0a0f; color: #e0e0e0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    .container { max-width: 640px; width: 100%; }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status { padding: 20px 24px; border-radius: 12px; border: 1px solid #2a2a3a; background: #14141f; margin-bottom: 16px; }
+    .loading { display: flex; align-items: center; gap: 12px; }
+    .spinner { width: 20px; height: 20px; border: 2px solid #333; border-top-color: #6c5ce7; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .success { border-color: #4ade80; }
+    .success-bg { background: #1a2e1a; }
+    .failure { border-color: #f87171; }
+    .p2p { border-color: #facc15; }
+    .p2p-bg { background: #2a2a1a; }
+    .gateway-list { margin-top: 8px; }
+    .gateway-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-family: monospace; font-size: 0.82rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot.ok { background: #4ade80; }
+    .dot.fail { background: #f87171; }
+    .dot.trying { background: #facc15; animation: pulse 0.6s ease-in-out infinite; }
+    .dot.p2p { background: #60a5fa; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .target-info { margin: 12px 0; }
+    .target-url { display: block; background: #1e1e2e; padding: 12px 16px; border-radius: 8px; word-break: break-all; margin-top: 8px; font-family: monospace; font-size: 0.9rem; }
+    .btn-group { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: background 0.15s; }
+    .btn-primary { background: #6c5ce7; color: #fff; }
+    .btn-primary:hover { background: #5a4bd1; }
+    .btn-secondary { background: #2a2a3a; color: #e0e0e0; }
+    .btn-secondary:hover { background: #3a3a4a; }
+    .btn-p2p { background: #2563eb; color: #fff; }
+    .btn-p2p:hover { background: #1d4ed8; }
+    .meta { font-size: 0.75rem; color: #666; margin-top: 24px; text-align: center; line-height: 1.6; }
+    .error-detail { color: #f87171; font-size: 0.85rem; margin-top: 8px; }
+    .cid-display { font-family: monospace; color: #6c5ce7; font-size: 0.8rem; word-break: break-all; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+    .badge-p2p { background: #1e3a5f; color: #60a5fa; }
+    .badge-gw { background: #1a2e1a; color: #4ade80; }
+    .conn-status { font-size: 0.8rem; color: #888; margin-top: 4px; }
+    .helia-warn { padding: 12px; background: #1a1a2e; border: 1px solid #60a5fa; border-radius: 8px; margin-top: 12px; font-size: 0.85rem; color: #93c5fd; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔗 Zerolink <span class="cid-display" id="cidDisplay"></span></h1>
+
+    <div class="status" id="statusBox">
+      <div class="loading" id="loadingState">
+        <div class="spinner"></div>
+        <span id="statusText">게이트웨이 검색 중...</span>
+      </div>
+      <div id="resultState" style="display:none;"></div>
+    </div>
+
+    <div id="gatewayResults" class="gateway-list" style="display:none;">
+      <div style="font-size:0.8rem;color:#888;margin-bottom:6px;">시도한 경로</div>
+      <div id="gatewayList"></div>
+    </div>
+
+    <div id="heliaStatus" class="conn-status">🧪 Helia libp2p 대기 중... <span id="heliaInfo"></span></div>
+    <div id="heliaWarn" class="helia-warn"></div>
+
+    <div class="meta">
+      <strong>듀얼 모드</strong> — 게이트웨이가 막혀도 P2P 직접 연결<br>
+      🌐 HTTP 게이트웨이 → 🔄 libp2p (Helia) 자동 fallback
+    </div>
+  </div>
+
+  <script type="module">
+    // ── Configuration ──
+    const GATEWAYS = [
+      { name: '🇰🇷 자체', url: 'https://link.ontvkorea.com/ipfs/{cid}' },
+      { name: '🇺🇸 ipfs.io', url: 'https://ipfs.io/ipfs/{cid}' },
+      { name: '☁️ Cloudflare', url: 'https://cloudflare-ipfs.com/ipfs/{cid}' },
+      { name: '📌 Pinata', url: 'https://gateway.pinata.cloud/ipfs/{cid}' },
+      { name: '🔗 dweb.link', url: 'https://dweb.link/ipfs/{cid}' },
+      { name: '🌎 cf-ipfs', url: 'https://cf-ipfs.com/ipfs/{cid}' },
+      { name: '⚡ Fleek', url: 'https://ipfs.fleek.co/ipfs/{cid}' },
+      { name: '🧩 Fission', url: 'https://ipfs.runfission.com/ipfs/{cid}' },
+      { name: '🏛️ Aragon', url: 'https://ipfs.eth.aragon.network/ipfs/{cid}' },
+      { name: '🪙 Ankr', url: 'https://ipfs.ankr.com/ipfs/{cid}' },
+    ];
+
+    // Our Kubo node peer ID for direct libp2p connection
+    const KUBO_PEER_ID = '12D3KooWSvHPvsHfFy8sGevb38HxXhGSfa6pwfZkesb3qZD8wBcF';
+    const KUBO_WS_ADDR = `/dns4/ontvkorea.com/tcp/443/wss/p2p/${KUBO_PEER_ID}`;
+
+    // ── Parse CID ──
+    const pathParts = window.location.pathname.split('/');
+    const cid = pathParts[pathParts.length - 1] || '';
+
+    const cidDisplay = document.getElementById('cidDisplay');
+    const statusBox = document.getElementById('statusBox');
+    const loadingState = document.getElementById('loadingState');
+    const statusText = document.getElementById('statusText');
+    const resultState = document.getElementById('resultState');
+    const gatewayResults = document.getElementById('gatewayResults');
+    const gatewayList = document.getElementById('gatewayList');
+    const heliaStatus = document.getElementById('heliaStatus');
+    const heliaInfo = document.getElementById('heliaInfo');
+    const heliaWarn = document.getElementById('heliaWarn');
+
+    cidDisplay.textContent = cid || '(no CID)';
+
+    if (!cid || cid.length < 5) {
+      loadingState.innerHTML = '<span style="color:#f87171;">❌ CID가 없거나 너무 짧습니다</span>';
+      throw new Error('invalid CID');
+    }
+
+    let found = false;
+    let resolvedData = null;
+    let usedP2P = false;
+    const results = [];
+
+    // ── Rendering ──
+    function renderResults() {
+      gatewayResults.style.display = 'block';
+      gatewayList.innerHTML = results.map(r => `
+        <div class="gateway-item">
+          <span class="dot ${r.status}"></span>
+          <span>${r.name}</span>
+          <span style="color:#888">—</span>
+          <span style="color:${r.status === 'ok' ? '#4ade80' : r.status === 'p2p' ? '#60a5fa' : '#888'};font-size:0.8rem;">${r.msg}</span>
+        </div>
+      `).join('');
+    }
+
+    function showSuccess(data, via) {
+      loadingState.style.display = 'none';
+      resultState.style.display = 'block';
+
+      const isP2P = via === 'helia';
+      statusBox.className = `status ${isP2P ? 'p2p p2p-bg' : 'success success-bg'}`;
+
+      resultState.innerHTML = `
+        <div style="margin-bottom:4px;">
+          <span class="badge ${isP2P ? 'badge-p2p' : 'badge-gw'}">${isP2P ? '🧪 libp2p' : '🌐 HTTP'}</span>
+          <span style="font-weight:600;font-size:1.1rem;margin-left:8px;">✅ 발견!</span>
+        </div>
+        <div class="target-info">
+          <div style="color:#888;font-size:0.8rem;">원본 대상</div>
+          <div class="target-url">
+            <a href="${data.target}" target="_blank" style="color:${isP2P ? '#60a5fa' : '#4ade80'};text-decoration:none;">${data.target}</a>
+          </div>
+          ${data.title ? `<div style="margin-top:8px;font-size:0.9rem;">📌 ${data.title}</div>` : ''}
+          ${data.description ? `<div style="color:#aaa;font-size:0.85rem;margin-top:4px;">${data.description}</div>` : ''}
+        </div>
+        <div class="btn-group">
+          <a href="${data.target}" target="_blank" class="btn ${isP2P ? 'btn-p2p' : 'btn-primary'}">🔗 원본 열기</a>
+          <button class="btn btn-secondary" onclick="shareTwitter('${data.target.replace(/'/g, "\\'")}')">𝕏 트윗</button>
+          <button class="btn btn-secondary" onclick="shareTelegram('${data.target.replace(/'/g, "\\'")}')">✈️ 텔레그램</button>
+          <button class="btn btn-secondary" onclick="shareCopy('${data.target.replace(/'/g, "\\'")}')">📋 복사</button>
+          ${isP2P ? `<span style="font-size:0.75rem;color:#93c5fd;padding:4px;">🌍 게이트웨이 전부 차단됨 → libp2p로 직접 연결</span>` : ''}
+        </div>
+      `;
+    }
+
+    function showAllFailed(p2pFailed = false) {
+      loadingState.style.display = 'none';
+      resultState.style.display = 'block';
+      statusBox.className = 'status failure';
+
+      resultState.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:1.2rem;">⚠️</span>
+          <div>
+            <strong>모든 연결 실패</strong><br>
+            <span style="font-size:0.85rem;color:#aaa;">
+              ${p2pFailed ? '게이트웨이 + libp2p 모두 차단됐습니다.' : '이 CID가 존재하지 않거나 네트워크 문제입니다.'}
+            </span>
+          </div>
+        </div>
+        <div class="btn-group">
+          <a href="/" class="btn btn-primary">📝 새 링크 등록</a>
+        </div>
+      `;
+    }
+
+    // ── HTTP Gateway Tries ──
+    async function tryGateway(gw) {
+      const url = gw.url.replace('{cid}', cid);
+      const entry = { name: gw.name, status: 'trying', msg: '확인 중...' };
+      results.push(entry);
+      renderResults();
+
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(2000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.target && data.version === 'zerolink-v1') {
+          entry.status = 'ok';
+          entry.msg = '✅';
+          renderResults();
+          if (!found) {
+            found = true;
+            resolvedData = data;
+            showSuccess(data, 'gateway');
+          }
+          return data;
+        } else {
+          entry.status = 'fail';
+          entry.msg = '⚠️ 형식 불일치';
+          renderResults();
+        }
+      } catch (err) {
+        entry.status = 'fail';
+        entry.msg = `❌ ${err.message}`;
+        renderResults();
+      }
+      return null;
+    }
+
+    // ── Helia P2P Fallback ──
+    async function tryHelia() {
+      heliaInfo.textContent = '🔄 Helia 로딩 중...';
+
+      try {
+        // Dynamic import Helia from CDN
+        const [{ createHelia }, { unixfs }, { webSockets }, { noise }] = await Promise.all([
+          import('https://esm.sh/helia@4.2.0'),
+          import('https://esm.sh/@helia/unixfs@3.0.4'),
+          import('https://esm.sh/@libp2p/websockets@9.0.0'),
+          import('https://esm.sh/@chainsafe/libp2p-noise@16.0.0'),
+        ]);
+
+        heliaInfo.textContent = '🔄 노드 생성 중...';
+
+        const helia = await createHelia({
+          libp2p: {
+            transports: [webSockets()],
+            connectionEncryption: [noise()],
+          },
+        });
+
+        heliaInfo.textContent = `🆔 ${helia.libp2p.peerId.toString().slice(0, 16)}...`;
+
+        // Connect to our Kubo WebSocket
+        heliaInfo.textContent = '🔄 피어 연결 중...';
+        try {
+          await helia.libp2p.dial(KUBO_WS_ADDR);
+          heliaInfo.textContent = '✅ Kubo 연결됨';
+        } catch (err) {
+          heliaInfo.textContent = `⚠️ Kubo 연결 실패: ${err.message.slice(0, 40)}`;
+        }
+
+        // Try to fetch the CID via bitswap
+        heliaInfo.textContent = `🔄 CID 조회 중: ${cid.slice(0, 20)}...`;
+
+        const fs = unixfs(helia);
+        const decoder = new TextDecoder();
+        const chunks = [];
+
+        for await (const chunk of fs.cat(cid)) {
+          chunks.push(chunk);
+        }
+
+        const raw = decoder.decode(concatChunks(chunks));
+        const data = JSON.parse(raw);
+
+        if (data && data.target) {
+          const entry = { name: '🧪 libp2p (Helia)', status: 'p2p', msg: '✅ P2P 직접 연결 성공' };
+          results.push(entry);
+          renderResults();
+
+          if (!found) {
+            found = true;
+            resolvedData = data;
+            usedP2P = true;
+            showSuccess(data, 'helia');
+          }
+          return data;
+        }
+
+        await helia.stop();
+      } catch (err) {
+        const entry = { name: '🧪 libp2p (Helia)', status: 'fail', msg: `❌ ${err.message.slice(0, 50)}` };
+        results.push(entry);
+        renderResults();
+        heliaInfo.textContent = `❌ Helia 실패: ${err.message.slice(0, 40)}`;
+      }
+      return null;
+    }
+
+    function concatChunks(chunks) {
+      const total = chunks.reduce((acc, c) => acc + c.length, 0);
+      const result = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        result.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return result;
+    }
+
+    // ── Main ──
+    async function main() {
+      // Phase 1: Try all HTTP gateways in parallel
+      statusText.textContent = '게이트웨이 검색 중...';
+      const gwPromises = GATEWAYS.map(gw => tryGateway(gw));
+
+      // Wait for all gateways to finish OR first success
+      await Promise.allSettled(gwPromises);
+
+      // Phase 2: If gateways all failed, try Helia P2P
+      if (!found) {
+        statusText.textContent = '게이트웨이 전부 차단됨 → libp2p로 직접 연결 시도...';
+        heliaStatus.style.display = 'block';
+        await tryHelia();
+      }
+
+      // Final: if nothing worked
+      if (!found) {
+        showAllFailed(true);
+      }
+
+      heliaInfo.textContent = found ? (usedP2P ? '✅ P2P로 해결!' : '✅ 게이트웨이로 해결') : '❌ 실패';
+    }
+
+    // ── Share Functions ──
+    window.shareTwitter = (url) => {
+      window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer,width=600,height=400');
+    };
+    window.shareTelegram = (url) => {
+      window.open('https://t.me/share/url?url=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer,width=600,height=400');
+    };
+    window.shareCopy = async (url) => {
+      try {
+        await navigator.clipboard.writeText(url);
+        const btn = document.activeElement;
+        const orig = btn.textContent;
+        btn.textContent = '✅ 복사됨';
+        setTimeout(() => btn.textContent = orig, 1500);
+      } catch {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+    };
+
+    main().catch(err => {
+      console.error('main error:', err);
+      if (!found) showAllFailed(true);
+    });
+  </script>
+</body>
+</html>
